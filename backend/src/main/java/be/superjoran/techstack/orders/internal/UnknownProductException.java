@@ -6,10 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponseException;
 
-/**
- * The ordered product is not (yet) known to the orders module (its {@code ProductCreated} may still be on its way):
- * RFC 9457 problem, 404.
- */
 public class UnknownProductException extends ErrorResponseException {
 
     public UnknownProductException(UUID productId) {

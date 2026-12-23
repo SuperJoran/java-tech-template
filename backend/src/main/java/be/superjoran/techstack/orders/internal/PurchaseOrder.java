@@ -9,10 +9,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * An order for a single product. The product name and unit price are copied at order time, so the order stays as it
- * was placed. Other modules learn about it through {@code OrderPlaced}.
- */
 @Entity
 @Table(schema = "orders", name = "purchase_order")
 public class PurchaseOrder {
@@ -36,7 +32,6 @@ public class PurchaseOrder {
     private Instant placedAt;
 
     protected PurchaseOrder() {
-        // JPA
     }
 
     PurchaseOrder(UUID productId, String productName, int quantity, BigDecimal unitPrice, Instant placedAt) {

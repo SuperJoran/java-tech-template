@@ -9,10 +9,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * Read model of a placed order, maintained by {@link OrderProjector} from the orders module's {@code OrderPlaced}.
- * Read-only for everything else.
- */
 @Entity
 @Table(schema = "storefront", name = "purchase_order")
 public class OrderView {
@@ -36,7 +32,6 @@ public class OrderView {
     private Instant placedAt;
 
     protected OrderView() {
-        // JPA
     }
 
     OrderDetails toDetails() {

@@ -21,10 +21,6 @@ import be.superjoran.techstack.orders.internal.ProductStockRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Bootstraps only the orders module (the catalog is not there: the test publishes its events) and proves that
- * {@link ProductCreated} adds the product with its initial stock, and that a redelivery changes nothing.
- */
 @ApplicationModuleTest
 @Import(TestcontainersConfiguration.class)
 class StockInitializerScenarioTests {
@@ -61,7 +57,6 @@ class StockInitializerScenarioTests {
                 .andVerify(product -> assertThat(product).isPresent());
         placeOrder.handle(new PlaceOrderCommand(productId, 4));
 
-        // The same event again (as on resubmission from the registry): handled, but the lowered stock stays.
         var publications = new EventPublications(dataSource);
         scenario.publish(event)
                 .andWaitForStateChange(() -> publications.pendingMentioning(productId), pending -> pending == 0)

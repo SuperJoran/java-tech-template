@@ -7,10 +7,6 @@ import org.springframework.stereotype.Component;
 
 import be.superjoran.techstack.orders.events.OrderPlaced;
 
-/**
- * Adds every placed order to {@code storefront.purchase_order}. Runs asynchronously in its own transaction after the
- * orders module's commit, and is idempotent: an order id is only inserted once.
- */
 @Component
 class OrderProjector {
 

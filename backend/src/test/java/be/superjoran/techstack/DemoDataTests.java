@@ -18,10 +18,6 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Demo data ({@code db/demo-data/R__demo_data.sql}) is only loaded with the {@code local} profile.
- * This is the only test that looks at demo data; all other tests create their own.
- */
 class DemoDataTests {
 
     private static final List<String> DEMO_PRODUCT_IDS = List.of(
@@ -37,10 +33,6 @@ class DemoDataTests {
                 .list();
     }
 
-    /**
-     * Runs on its own database: the shared {@link TestcontainersConfiguration} database must stay free of demo
-     * data (and of the applied repeatable migration, which Flyway would report as missing without {@code local}).
-     */
     @Nested
     @SpringBootTest
     @ActiveProfiles("local")
@@ -55,10 +47,6 @@ class DemoDataTests {
             assertThat(demoProductIdsIn(dataSource)).containsExactlyInAnyOrderElementsOf(DEMO_PRODUCT_IDS);
         }
 
-        /**
-         * SQL inserts publish no events, so the script seeds every module as the events would have: the same
-         * products in catalog, orders and storefront, the same stock and version in orders and storefront.
-         */
         @Test
         void seedsProductsConsistentlyAcrossModules() {
             var mismatches = JdbcClient.create(dataSource).sql("""
@@ -77,7 +65,6 @@ class DemoDataTests {
             assertThat(mismatches).isEmpty();
         }
 
-        /** The demo orders are in orders and in the storefront, identical. */
         @Test
         void seedsOrdersConsistentlyAcrossModules() {
             var jdbc = JdbcClient.create(dataSource);

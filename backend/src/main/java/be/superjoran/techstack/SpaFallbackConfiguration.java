@@ -9,12 +9,6 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
 
-/**
- * Serves the Vite build from {@code classpath:/static} and falls back to {@code index.html}
- * for client-side routes (GET, no file extension, not under {@code /api} or {@code /actuator}).
- * <p>
- * Resource handlers have the lowest priority, so controllers and actuator endpoints always win.
- */
 @Configuration(proxyBeanMethods = false)
 class SpaFallbackConfiguration implements WebMvcConfigurer {
 

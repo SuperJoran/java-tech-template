@@ -6,9 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponseException;
 
-/**
- * Rendered by Spring MVC as an RFC 9457 {@code application/problem+json} 404 response.
- */
 public class ProductNotFoundException extends ErrorResponseException {
 
     public ProductNotFoundException(UUID productId) {

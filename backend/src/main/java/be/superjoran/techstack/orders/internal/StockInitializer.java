@@ -7,13 +7,6 @@ import org.springframework.stereotype.Component;
 
 import be.superjoran.techstack.catalog.events.ProductCreated;
 
-/**
- * Takes a new catalog product into the orders module's own {@code orders.product_stock} table, with the initial
- * stock from {@link ProductCreated}; from then on the orders module owns the stock. Runs asynchronously in its own
- * transaction after the catalog's commit, and is idempotent: a redelivered event changes nothing.
- * <p>
- * Eventually consistent: until this has run, the product cannot be ordered yet (404).
- */
 @Component
 class StockInitializer {
 

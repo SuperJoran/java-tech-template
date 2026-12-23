@@ -9,14 +9,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
-/**
- * A product as far as the orders module is concerned: what an order copies (name, unit price) and the current stock,
- * which this module owns. Added by {@link StockInitializer} from the catalog's {@code ProductCreated} (version 0),
- * changed by {@link PlaceOrderHandler} under a row lock.
- * <p>
- * {@code version} is the JPA optimistic-locking version; it is sent along with {@code StockChanged} so consumers can
- * tell newer from stale stock.
- */
 @Entity
 @Table(schema = "orders", name = "product_stock")
 public class ProductStock {
@@ -37,7 +29,6 @@ public class ProductStock {
     private long version;
 
     protected ProductStock() {
-        // JPA
     }
 
     boolean hasStock(int quantity) {

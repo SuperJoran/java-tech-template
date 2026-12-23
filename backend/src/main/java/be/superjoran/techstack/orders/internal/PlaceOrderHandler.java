@@ -10,11 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import be.superjoran.techstack.orders.events.OrderPlaced;
 import be.superjoran.techstack.orders.events.StockChanged;
 
-/**
- * Command side: checks and lowers the stock, stores the order and publishes {@link OrderPlaced} and
- * {@link StockChanged}, all in one transaction (the event publication registry is the outbox). The product row is
- * locked while doing so, so concurrent orders cannot oversell it.
- */
 @Service
 public class PlaceOrderHandler {
 
@@ -37,7 +32,7 @@ public class PlaceOrderHandler {
         product.decreaseStock(command.quantity());
         var order = orders.save(new PurchaseOrder(
                 product.getId(), product.getName(), command.quantity(), product.getPrice(), Instant.now(clock)));
-        products.flush(); // increments the version that goes into StockChanged
+        products.flush();
         events.publishEvent(new OrderPlaced(order.getId(), order.getProductId(), order.getProductName(),
                 order.getQuantity(), order.getTotal(), order.getPlacedAt()));
         events.publishEvent(new StockChanged(product.getId(), product.getStock(), product.getVersion()));

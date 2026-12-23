@@ -23,12 +23,6 @@ import be.superjoran.techstack.orders.internal.UnknownProductException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-/**
- * PostgreSQL specifics: Flyway owns the schema (Hibernate only validates it, which already happens
- * at context start) and the Spring Modulith event publication registry persists publications in the
- * migrated {@code public.event_publication} table and deletes them once completed (completion-mode delete).
- * The full event flow across the three modules ends with the orders module's stock and the storefront in sync.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class PersistenceTests {
@@ -67,7 +61,6 @@ class PersistenceTests {
     void deletesCompletedEventPublicationsFromRegistry() {
         UUID productId = createProduct.handle(
                 new CreateProductCommand("Registry product", null, new BigDecimal("3.00"), 5));
-        // ProductCreated -> orders and storefront (eventually), then OrderPlaced and StockChanged -> storefront.
         var order = await().atMost(TIMEOUT).ignoreException(UnknownProductException.class)
                 .until(() -> placeOrder.handle(new PlaceOrderCommand(productId, 1)), placed -> true);
         var publications = new EventPublications(dataSource);

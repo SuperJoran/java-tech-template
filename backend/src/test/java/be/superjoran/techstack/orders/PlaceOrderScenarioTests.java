@@ -33,11 +33,6 @@ import be.superjoran.techstack.orders.internal.UnknownProductException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-/**
- * Bootstraps only the orders module and proves that placing an order checks and lowers the stock in the same
- * transaction as storing the order, publishes {@link OrderPlaced} and {@link StockChanged}, and never oversells.
- * The catalog is not involved: the test publishes its {@link ProductCreated}.
- */
 @ApplicationModuleTest
 @Import(TestcontainersConfiguration.class)
 class PlaceOrderScenarioTests {
@@ -98,7 +93,6 @@ class PlaceOrderScenarioTests {
         assertThat(events.ofType(StockChanged.class).matching(event -> event.productId().equals(productId))).isEmpty();
     }
 
-    /** The row lock serializes concurrent orders of one product: exactly the stock gets sold, never more. */
     @Test
     void neverOversellsUnderConcurrentOrders(Scenario scenario) throws InterruptedException {
         UUID productId = knownProduct(scenario, 5);
@@ -129,7 +123,6 @@ class PlaceOrderScenarioTests {
                 .returns(5L, ProductStock::getVersion);
     }
 
-    /** Adds the product the way production does: through the catalog's event. */
     private UUID knownProduct(Scenario scenario, int stock) {
         UUID productId = UUID.randomUUID();
         scenario.publish(new ProductCreated(productId, "Scenario product", null, new BigDecimal("12.50"), stock))

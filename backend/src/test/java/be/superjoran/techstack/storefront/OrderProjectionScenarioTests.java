@@ -21,10 +21,6 @@ import be.superjoran.techstack.storefront.internal.OrderQueries;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Bootstraps only the storefront module (the orders module is not there: the test publishes its events) and proves
- * that every {@link OrderPlaced} ends up in the orders read model exactly once.
- */
 @ApplicationModuleTest
 @Import(TestcontainersConfiguration.class)
 class OrderProjectionScenarioTests {
@@ -54,7 +50,6 @@ class OrderProjectionScenarioTests {
                             assertThat(order.placedAt()).isEqualTo(placedAt);
                         }));
 
-        // Redelivery: handled, still one order.
         var publications = new EventPublications(dataSource);
         scenario.publish(event)
                 .andWaitForStateChange(() -> publications.pendingMentioning(event.orderId()), pending -> pending == 0)

@@ -8,11 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import be.superjoran.techstack.catalog.events.ProductCreated;
 
-/**
- * Command side: stores a new product and publishes {@link ProductCreated} in the same transaction (the event
- * publication registry is the outbox). The orders module takes over the initial stock, the storefront shows the
- * product once it has processed the event.
- */
 @Service
 public class CreateProductHandler {
 
@@ -24,9 +19,6 @@ public class CreateProductHandler {
         this.events = events;
     }
 
-    /**
-     * @return the id of the new product
-     */
     @Transactional
     public UUID handle(CreateProductCommand command) {
         var product = products.save(

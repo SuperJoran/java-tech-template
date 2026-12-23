@@ -7,10 +7,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/**
- * Queries on the products read model: read-only, returns records built inside the transaction. Eventually
- * consistent: a product created a moment ago may not be here yet (404), and the stock lags shortly behind orders.
- */
 @Service
 @Transactional(readOnly = true)
 public class ProductQueries {

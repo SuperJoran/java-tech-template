@@ -13,7 +13,6 @@ class ModularityTest {
 
     private final ApplicationModules modules = ApplicationModules.of(TechStackApplication.class);
 
-    /** No cycles, no access to another module's internals: only to its {@code events} named interface. */
     @Test
     void verifiesModularStructure() {
         modules.verify();
@@ -25,7 +24,6 @@ class ModularityTest {
                 .containsExactlyInAnyOrder("api", "catalog", "orders", "storefront");
     }
 
-    /** The business modules depend on each other in one direction only: storefront -> orders -> catalog. */
     @Test
     void pointsModuleDependenciesOneWay() {
         assertThat(dependenciesOf("catalog")).containsExactlyInAnyOrder("api");

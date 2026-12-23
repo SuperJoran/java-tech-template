@@ -16,10 +16,6 @@ import be.superjoran.techstack.catalog.internal.ProductRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Bootstraps only the catalog module and proves that creating a product stores it and publishes
- * {@link ProductCreated} with the product's data and the initial stock.
- */
 @ApplicationModuleTest
 @Import(TestcontainersConfiguration.class)
 class CreateProductScenarioTests {

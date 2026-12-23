@@ -6,9 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.ErrorResponseException;
 
-/**
- * Not enough stock to fulfil the order: RFC 9457 problem, 409.
- */
 public class InsufficientStockException extends ErrorResponseException {
 
     public InsufficientStockException(UUID productId, int requested, int available) {

@@ -19,16 +19,6 @@ import com.jayway.jsonpath.JsonPath;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-/**
- * End-to-end tests of the REPR endpoints against the generated contract.
- * Each test creates its own data: demo data only exists under the {@code local} profile, and tests stay independent of each other.
- * <p>
- * Commands and queries are served by different modules, so reads are eventually consistent: a new product only
- * becomes orderable once the orders module has processed its {@code ProductCreated} event, and only shows up in
- * the storefront (ListProducts, GetProduct) once the storefront has. The storefront's stock drops after
- * {@code StockChanged}, and an order is listed after {@code OrderPlaced}. Such tests wait with Awaitility instead of
- * sleeping.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -36,8 +26,6 @@ class EndpointTests {
 
     @Autowired
     MockMvcTester mvc;
-
-    // ---------- catalog (CreateProduct) and storefront (ListProducts, GetProduct) ----------
 
     @Test
     void listsProducts() {
@@ -87,7 +75,6 @@ class EndpointTests {
                 .bodyJson().extractingPath("$.id").isNotNull();
         String id = JsonPath.read(new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8), "$.id");
         assertThat(result.getResponse().getHeader("Location")).endsWith("/api/products/" + id);
-        // The Location points to the storefront, which has the product once it has processed ProductCreated.
         assertThat(getProductOnceVisible(id)).hasStatusOk();
     }
 
@@ -101,8 +88,6 @@ class EndpointTests {
 
         assertProblem(result, HttpStatus.BAD_REQUEST);
     }
-
-    // ---------- orders (PlaceOrder) and storefront (ListOrders) ----------
 
     @Test
     void placesOrder() {
@@ -149,9 +134,9 @@ class EndpointTests {
         var productId = createProduct("Rare cable", 9.99, 1);
 
         assertProblem(placeOrderOnceOrderable(productId, 2), HttpStatus.CONFLICT);
-        assertProblem(placeOrder(productId, 2), HttpStatus.CONFLICT); // nothing was taken from the stock
+        assertProblem(placeOrder(productId, 2), HttpStatus.CONFLICT);
         assertThat(placeOrder(productId, 1)).hasStatus(HttpStatus.CREATED);
-        assertProblem(placeOrder(productId, 1), HttpStatus.CONFLICT); // sold out
+        assertProblem(placeOrder(productId, 1), HttpStatus.CONFLICT);
     }
 
     @Test
@@ -178,24 +163,14 @@ class EndpointTests {
                 .bodyJson().extractingPath("$.orders").asArray().isNotNull();
     }
 
-    // ---------- helpers ----------
-
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
 
-    /**
-     * Places the order as soon as the orders module knows the product (has processed {@code ProductCreated}): retries while the answer is
-     * 404 (not orderable yet, nothing stored), then returns the first other result.
-     */
     private MvcTestResult placeOrderOnceOrderable(String productId, int quantity) {
         return await().atMost(TIMEOUT)
                 .until(() -> placeOrder(productId, quantity),
                         result -> result.getResponse().getStatus() != HttpStatus.NOT_FOUND.value());
     }
 
-    /**
-     * Gets the product as soon as the storefront has it: retries while the answer is 404, then returns the first
-     * other result.
-     */
     private MvcTestResult getProductOnceVisible(String productId) {
         return await().atMost(TIMEOUT)
                 .until(() -> mvc.get().uri("/api/products/{id}", productId).exchange(),

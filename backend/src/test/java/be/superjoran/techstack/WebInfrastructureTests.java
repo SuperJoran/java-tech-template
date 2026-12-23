@@ -11,10 +11,6 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Static resources: shared spec, SPA fallback, Swagger UI and actuator health.
- * The test classpath contains a stand-in {@code static/index.html} for the Vite build.
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
@@ -33,7 +29,6 @@ class WebInfrastructureTests {
 
     @Test
     void forwardsRootToIndex() {
-        // Spring Boot's welcome page handling forwards "/" to index.html (MockMvc does not follow forwards).
         assertThat(mvc.get().uri("/"))
                 .hasStatusOk()
                 .hasForwardedUrl("index.html");

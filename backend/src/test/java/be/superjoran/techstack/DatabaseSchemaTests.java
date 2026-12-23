@@ -13,17 +13,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/**
- * Every module owns its own PostgreSQL schema ({@code catalog}, {@code orders}, {@code storefront}).
- * {@code public} only holds the non-functional infrastructure tables (Flyway's history table and the Spring Modulith event publication
- * registry), no foreign key crosses a schema (= module) boundary, and every constraint and index is named
- * explicitly following the convention in CODING_STANDARDS.md.
- */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 class DatabaseSchemaTests {
 
-    /** Schemas whose constraint and index names must follow the convention. */
     private static final List<String> CHECKED_SCHEMAS = List.of("catalog", "orders", "storefront", "public");
 
     @Autowired
@@ -38,16 +31,11 @@ class DatabaseSchemaTests {
                 .list();
 
         assertThat(tables).containsExactlyInAnyOrder(
-                // product master data (no stock)
                 "catalog.product",
-                // the products with their stock (owned by orders, added from ProductCreated) and the orders
                 "orders.product_stock",
                 "orders.purchase_order",
-                // read side: products with current stock and orders, fed by ProductCreated/StockChanged/OrderPlaced
                 "storefront.product",
                 "storefront.purchase_order",
-                // public = infrastructure only. One Flyway run (one version sequence) migrates all modules, and
-                // the event publication registry is shared by all modules.
                 "public.flyway_schema_history",
                 "public.event_publication",
                 "public.event_publication_archive");
@@ -66,11 +54,6 @@ class DatabaseSchemaTests {
         assertThat(crossSchemaForeignKeys).isEmpty();
     }
 
-    /**
-     * {@code pk_<table>}, {@code fk_<table>_<referenced_table>}, {@code uq_<table>_<columns>} and
-     * {@code ck_<table>_<rule>}. NOT NULL constraints (contype {@code n}, PostgreSQL 18+) are inline and exempt,
-     * just like Flyway's own history table.
-     */
     @Test
     void namesEveryConstraintByConvention() {
         var constraints = JdbcClient.create(dataSource).sql("""
@@ -106,10 +89,6 @@ class DatabaseSchemaTests {
         assertThat(violations).isEmpty();
     }
 
-    /**
-     * Indexes are {@code ix_<table>_<columns>}; indexes backing a primary key or unique constraint carry that
-     * constraint's name (checked above).
-     */
     @Test
     void namesEveryIndexByConvention() {
         var indexes = JdbcClient.create(dataSource).sql("""
