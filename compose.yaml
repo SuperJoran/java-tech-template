@@ -1,0 +1,39 @@
+name: java-tech-stack
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: techstack
+      POSTGRES_USER: techstack
+      POSTGRES_PASSWORD: techstack
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18+ images use /var/lib/postgresql (PGDATA=/var/lib/postgresql/18/docker)
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstack -d techstack"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    profiles: [app]
+    build:
+      context: .
+    image: java-tech-stack:latest
+    ports:
+      - "8080:8080"
+    environment:
+      # Local dev stack: the `local` profile loads the demo data (never set it in production).
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/techstack
+      SPRING_DATASOURCE_USERNAME: techstack
+      SPRING_DATASOURCE_PASSWORD: techstack
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

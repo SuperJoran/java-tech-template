@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: java-tech-stack
+  # Local dev defaults (matching ../compose.yaml); override with SPRING_DATASOURCE_URL/USERNAME/PASSWORD.
+  datasource:
+    url: jdbc:postgresql://localhost:5432/techstack
+    username: techstack
+    password: techstack
+  # Flyway owns the schema; Hibernate only validates it. Every module has its own PostgreSQL schema; all
+  # migrations sit flat in db/migration with one zero-padded sequential version list (V001__..., V002__...) and
+  # create their schema themselves. public holds the non-functional infrastructure tables: flyway_schema_history
+  # and the Spring Modulith event publication registry. Demo data is only added by the `local` profile.
+  flyway:
+    locations: classpath:db/migration
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  # Docker Compose (spring.docker.compose.file) is configured in application-local.yml.
+  mvc:
+    problemdetails:
+      enabled: true
+  modulith:
+    events:
+      completion-mode: delete
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Swagger UI shows the shared contract (/openapi.yaml), not the code-derived spec.
+# springdoc only activates its UI when api-docs is enabled, so /v3/api-docs stays available.
+springdoc:
+  swagger-ui:
+    url: /openapi.yaml

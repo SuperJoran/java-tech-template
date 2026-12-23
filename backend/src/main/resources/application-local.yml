@@ -1,0 +1,13 @@
+# Local development (spring-boot:run, TestTechStackApplication, the `app` service in ../compose.yaml).
+# Never activate this profile in production.
+spring:
+  flyway:
+    # Adds the demo catalog (repeatable migration R__demo_data.sql) on top of the regular migrations.
+    locations: classpath:db/migration,classpath:db/demo-data
+  # Starts the postgres service from compose.yaml in the project root (spring-boot-docker-compose, dev only, not in
+  # the jar; skipped in tests). Maven resource filtering replaces the project.basedir placeholder with the absolute
+  # backend/ path, so this works from any working directory (IntelliJ, project root, backend/). Single quotes keep
+  # Windows backslashes literal.
+  docker:
+    compose:
+      file: '@project.basedir@/../compose.yaml'

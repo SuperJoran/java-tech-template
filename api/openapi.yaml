@@ -1,0 +1,211 @@
+openapi: 3.0.3
+info:
+  title: Java Tech Stack API
+  version: 1.0.0
+  description: |
+    Shared contract for the backend (Spring Boot) and the frontend (React).
+    Organised along the REPR pattern (Request-Endpoint-Response):
+    every operation has its own tag (= one generated interface = one endpoint class)
+    and its own dedicated request and response schema.
+servers:
+  - url: /
+tags:
+  - name: ListProducts
+  - name: GetProduct
+  - name: CreateProduct
+  - name: PlaceOrder
+  - name: ListOrders
+paths:
+  /api/products:
+    get:
+      tags: [ListProducts]
+      operationId: listProducts
+      summary: List all products in the catalog
+      responses:
+        '200':
+          description: The products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListProductsResponse'
+    post:
+      tags: [CreateProduct]
+      operationId: createProduct
+      summary: Add a product to the catalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProductRequest'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /api/products/{productId}:
+    get:
+      tags: [GetProduct]
+      operationId: getProduct
+      summary: Get one product
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The product
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetProductResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/orders:
+    get:
+      tags: [ListOrders]
+      operationId: listOrders
+      summary: List all orders
+      responses:
+        '200':
+          description: The orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListOrdersResponse'
+    post:
+      tags: [PlaceOrder]
+      operationId: placeOrder
+      summary: Place an order for a product
+      description: |
+        The orders module checks and lowers the stock in the same transaction
+        and publishes OrderPlaced and StockChanged events; the storefront module
+        updates its read model from them (eventually consistent).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlaceOrderRequest'
+      responses:
+        '201':
+          description: Order placed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlaceOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Not enough stock
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  responses:
+    BadRequest:
+      description: The request is invalid
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: The resource does not exist
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    # ---------- ListProducts ----------
+    ListProductsResponse:
+      type: object
+      required: [products]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListProductsItem'
+    ListProductsItem:
+      type: object
+      required: [id, name, price, stock]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        price: { type: number, format: double }
+        stock: { type: integer, format: int32 }
+    # ---------- GetProduct ----------
+    GetProductResponse:
+      type: object
+      required: [id, name, description, price, stock]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string }
+        price: { type: number, format: double }
+        stock: { type: integer, format: int32 }
+    # ---------- CreateProduct ----------
+    CreateProductRequest:
+      type: object
+      required: [name, price, stock]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        description: { type: string, maxLength: 1000 }
+        price: { type: number, format: double, minimum: 0 }
+        stock: { type: integer, format: int32, minimum: 0 }
+    CreateProductResponse:
+      type: object
+      required: [id]
+      properties:
+        id: { type: string, format: uuid }
+    # ---------- PlaceOrder ----------
+    PlaceOrderRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId: { type: string, format: uuid }
+        quantity: { type: integer, format: int32, minimum: 1 }
+    PlaceOrderResponse:
+      type: object
+      required: [id, total]
+      properties:
+        id: { type: string, format: uuid }
+        total: { type: number, format: double }
+    # ---------- ListOrders ----------
+    ListOrdersResponse:
+      type: object
+      required: [orders]
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListOrdersItem'
+    ListOrdersItem:
+      type: object
+      required: [id, productId, productName, quantity, total, placedAt]
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productName: { type: string }
+        quantity: { type: integer, format: int32 }
+        total: { type: number, format: double }
+        placedAt: { type: string, format: date-time }
+    # ---------- Errors ----------
+    Problem:
+      type: object
+      description: RFC 9457 problem details
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer, format: int32 }
+        detail: { type: string }
+        instance: { type: string }

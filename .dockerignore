@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/target
+**/.idea
+**/.vscode
+**/*.iml
+frontend/src/api/schema.d.ts
+backend/src/main/resources/static
+.git

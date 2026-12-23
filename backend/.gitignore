@@ -1,0 +1,10 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Vite build output, copied in by the Docker build
+src/main/resources/static/
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
