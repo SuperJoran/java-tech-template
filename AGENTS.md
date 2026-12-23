@@ -37,6 +37,9 @@ A change is done when `./mvnw verify` (backend) and `npm run lint && npm test --
 are green for the parts you touched. For changes to `Dockerfile`, `compose.yaml` or the contract, also check
 `docker compose --profile app up --build` and `/actuator/health`.
 
+CI (`.github/workflows/build.yml`) runs the same backend and frontend checks plus a Docker image build on every push to
+`main` and on every pull request.
+
 ## Coding standards
 
 **Read and follow [`CODING_STANDARDS.md`](CODING_STANDARDS.md) before you change code.** It covers:
