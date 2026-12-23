@@ -67,6 +67,12 @@ The contract is the source of truth. Never hand-write API DTOs or hand-edit gene
 
 Errors are RFC 9457 `ProblemDetail`. Map domain exceptions to 400/404/409, not 500.
 
+### Comments
+
+No comments in Java code: no Javadoc, no block comments and no line comments, in `src/main/java` and `src/test/java`.
+Make the code explain itself through names, and put design rationale in this file. Checkstyle (`backend/checkstyle.xml`)
+enforces the rule in `./mvnw verify`. Generated sources are not checked.
+
 ### Tests
 
 - **Libraries:** JUnit 5, AssertJ, `MockMvcTester`, Awaitility.
